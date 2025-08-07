@@ -1,0 +1,23 @@
+--- # rules:
+  - name: "Check Required Fields"
+    conditions:
+      all:
+        - name: "USUBJID"
+          operator: "exists"
+        - name: "AGE"
+          operator: "greater_than"
+          value: 0
+  
+  - name: "Check AE Consistency"
+    conditions:
+      any:
+        - all:
+            - name: "AESER"
+              operator: "not_equal_to"
+              value: "Y"
+            - name: "AESEV"
+              operator: "equal_to"
+              value: "MILD"
+        - name: "AESER"
+          operator: "equal_to"
+          value: "Y"
