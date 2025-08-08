@@ -31,19 +31,20 @@ class DataValidator:  # Class(a blueprint for creating objects) to validate data
 
     # Method to evaluate conditions defined in the YAML rules against the DataFrame.
     # This method checks if the data meets the specified conditions and returns a boolean Series indicating violations.
-    def evaluate_condition(self, df: pd.DataFrame, condition: Dict) -> pd.Series: # evaluate_condition is the name of the method, which takes a DataFrame and a condition dictionary as input and returns a Series of boolean values.
+    def evaluate_condition(self, df: pd.DataFrame, condition: Dict) -> pd.Series: #evaluate_condition is a method that takes 2 arguments,a DataFrame which contains the data on which the conditions will be evaluated and a condition dictionary to evaluate te dataframe. Returns a Series of boolean values.
         """Evaluate a single condition against the dataframe"""
-        name = condition['name']
-        operator = condition['operator']
-        value = condition.get('value')
+        name = condition['name']         # Extract the column name from the condition dictionary
+        operator = condition['operator'] # Extract the operator from the condition dictionary
+        value = condition.get('value')   # Extract the value from the condition dictionary, if it exists
         
-        if name not in df.columns:
-            return pd.Series([False] * len(df))
+        # Check if the column exists in the DataFrame
+        if name not in df.columns:  # Check if the column specified in the condition exists in the DataFrame
+            return pd.Series([False] * len(df)) # If the column does not exist, return a Series of False values (indicating no violations)
         
-        column = df[name]
+        column = df[name] #
         
-        if operator == "exists":
-            return column.notna()
+        if operator == "exists": 
+            return column.notna() 
         elif operator == "not_exists":
             return column.isna()
         elif operator == "equal_to":
@@ -61,13 +62,13 @@ class DataValidator:  # Class(a blueprint for creating objects) to validate data
         else:
             raise ValueError(f"Unknown operator: {operator}")
     
-    def evaluate_conditions(self, df: pd.DataFrame, conditions: Union[Dict, List]) -> pd.Series:
+    def evaluate_conditions(self, df: pd.DataFrame, conditions: Union[Dict, List]) -> pd.Series: # evaluate_conditions is a method that takes 2 arguments,a DataFrame which contains the data on which the conditions will be evaluated and a conditions dictionary or list to evaluate te dataframe. Returns a Series of boolean values.
         """Recursively evaluate nested conditions (all/any logic)"""
-        if isinstance(conditions, dict):
-            if 'all' in conditions:
+        if isinstance(conditions, dict): # Check if variable conditions is an instance of the dictionary
+            if 'all' in conditions: 
                 # All conditions must be true
-                results = []
-                for condition in conditions['all']:
+                results = [] # Initialize an empty list to store the results of evaluating each condition.
+                for condition in conditions['all']: # Iterate over each condition in the 'all' list of the conditions dictionary.
                     if isinstance(condition, dict) and ('all' in condition or 'any' in condition):
                         results.append(self.evaluate_conditions(df, condition))
                     else:
